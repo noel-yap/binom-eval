@@ -1,0 +1,29 @@
+README.md
+  s_8e7be66642c5a9::t_a90850dbb2c249 309-315,438
+src/binom_eval/__init__.py
+  s_8e7be66642c5a9::t_6da96be3da6532 149,174
+src/binom_eval/loading.py
+  s_8e7be66642c5a9::t_39a86e06f73d7d 9-12,50-55,71-75
+src/binom_eval/text_utils.py
+  s_8e7be66642c5a9::t_52454c086dc3e7 20-22,55-56,59-66,68-88
+tests/test_grading.py
+  s_8e7be66642c5a9::t_f1e1cdf6647fb5 33,1514
+tests/test_text_utils.py
+  s_8e7be66642c5a9::t_54e83147be6bb5 13-14,16,469-485
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2bc49d19b5af78b1e571d92b6dc1158d8fbd6b3",
+  "prompts": {},
+  "sessions": {
+    "s_8e7be66642c5a9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03e08b5e-00eb-47c1-902a-6b0fe3719b22",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Noel Yap <noel.yap+github.com@gmail.com>"
+    }
+  }
+}
