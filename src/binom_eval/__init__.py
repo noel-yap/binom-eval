@@ -146,6 +146,7 @@ from binom_eval.stream_json import (
 )
 from binom_eval.text_utils import (
     ARROW_FN_RE,
+    BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION,
     BEFORE_AFTER_PROMPT_INSTRUCTION,
     BEGIN_AFTER_MARKER,
     BEGIN_BEFORE_MARKER,
@@ -170,6 +171,7 @@ from binom_eval.text_utils import (
 __all__ = [
     # text_utils
     "ARROW_FN_RE",
+    "BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION",
     "BEFORE_AFTER_PROMPT_INSTRUCTION",
     "BEGIN_AFTER_MARKER",
     "BEGIN_BEFORE_MARKER",

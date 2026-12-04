@@ -10,7 +10,10 @@ through the per-skill `_assertions.py` suites, and the skill-independent
 
 from __future__ import annotations
 
+import pytest
+
 from binom_eval import (
+    BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION,
     BEFORE_AFTER_PROMPT_INSTRUCTION,
     BEGIN_AFTER_MARKER,
     BEGIN_BEFORE_MARKER,
@@ -462,6 +465,23 @@ class TestBeforeAfterPromptInstruction:
         assert END_BEFORE_MARKER in BEFORE_AFTER_PROMPT_INSTRUCTION
         assert BEGIN_AFTER_MARKER in BEFORE_AFTER_PROMPT_INSTRUCTION
         assert END_AFTER_MARKER in BEFORE_AFTER_PROMPT_INSTRUCTION
+
+    @pytest.mark.parametrize(
+        "instruction",
+        [BEFORE_AFTER_PROMPT_INSTRUCTION, BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION],
+    )
+    def test_requires_language_tagged_fences_inside_markers(
+        self, instruction: str
+    ) -> None:
+        assert "triple-backtick" in instruction
+        assert "language" in instruction
+        assert "inside the markers" in instruction
+
+    def test_always_variant_is_unconditional(self) -> None:
+        assert BEFORE_AFTER_PROMPT_INSTRUCTION.startswith("If your response")
+        assert BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION.startswith("Always present")
+        assert BEGIN_BEFORE_MARKER in BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION
+        assert END_AFTER_MARKER in BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION
 
 
 class TestWithoutInputEcho:
