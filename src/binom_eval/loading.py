@@ -6,7 +6,10 @@ from pathlib import Path
 from typing import Any
 
 from binom_eval.stream_json import EvalRun
-from binom_eval.text_utils import BEFORE_AFTER_PROMPT_INSTRUCTION
+from binom_eval.text_utils import (
+    BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION,
+    BEFORE_AFTER_PROMPT_INSTRUCTION,
+)
 
 
 def assert_handler_coverage(
@@ -44,12 +47,12 @@ def expand_eval_item(item: dict[str, Any], eval_dir: Path) -> dict[str, Any]:
     from the directory layout: ``evals.json`` sits two levels below the
     skill root (``{skill}/evals/{lang}/evals.json``), so
     ``eval_dir.parents[1].name`` is the skill name without needing a
-    redundant field in ``evals.json``. Every expanded eval -- trigger and
-    non-trigger alike -- then gets ``BEFORE_AFTER_PROMPT_INSTRUCTION``
-    appended, telling the model that IF it presents before-and-after
-    snippets it must delimit them with the framework's marker lines; the
-    instruction's own wording is conditional, so it is harmless when no
-    refactor is shown. Evals supplying a finished ``prompt`` (no
+    redundant field in ``evals.json``. Every expanded eval then gets a
+    marker instruction appended: ``should_trigger`` evals get
+    ``BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION`` (always emit before and
+    after, even if nothing changes), the rest get the conditional
+    ``BEFORE_AFTER_PROMPT_INSTRUCTION``. Both require code to sit in
+    language-tagged fenced blocks inside the marker lines. Evals supplying a finished ``prompt`` (no
     template) are returned unmodified.
     """
     expanded = dict(item)
@@ -65,7 +68,11 @@ def expand_eval_item(item: dict[str, Any], eval_dir: Path) -> dict[str, Any]:
             )
         # Appended pre-format like the trigger constraint; the instruction
         # contains no `{`/`}`, so `.format` passes it through untouched.
-        template += "\n\n" + BEFORE_AFTER_PROMPT_INSTRUCTION
+        template += "\n\n" + (
+            BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION
+            if expanded.get("should_trigger")
+            else BEFORE_AFTER_PROMPT_INSTRUCTION
+        )
         expanded["prompt"] = template.format(fixture=content)
         expanded["prompt_input"] = content
     elif fixture is not None or template is not None:

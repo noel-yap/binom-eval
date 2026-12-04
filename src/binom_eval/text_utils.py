@@ -17,7 +17,9 @@ known phrase. The `BEGIN_BEFORE_MARKER` / `END_BEFORE_MARKER` and
 delineators, for skills that ask a model to bracket its original and
 refactored code in exact-match begin/end marker pairs rather than an
 arbitrary phrase; `BEFORE_AFTER_PROMPT_INSTRUCTION` is the prompt-side
-wording that tells the model to emit those markers.
+wording that tells the model to emit those markers if it shows a refactor,
+`BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION` the variant for evals expected to
+trigger the skill, which requires them even when nothing changes.
 `without_input_echo` drops a fenced block that merely quotes the eval's own
 input back, for models that show the original code before the refactor
 without using the sentinel markers. `before_after_or_echo` is the one call
@@ -50,14 +52,40 @@ END_AFTER_MARKER = "// <<<END AFTER>>> //"
 # half is `before_after_snippets`. The framework appends this to every
 # expanded eval prompt -- its wording is conditional ("If your response
 # presents both..."), so it is harmless when no refactor is shown.
-BEFORE_AFTER_PROMPT_INSTRUCTION = (
-    "If your response presents both the original and the"
-    " refactored code, delimit them with these exact marker"
+_MARKER_LINES_INSTRUCTION = (
+    "delimit them with these exact marker"
     f" lines: the original between `{BEGIN_BEFORE_MARKER}` and"
     f" `{END_BEFORE_MARKER}`, and the refactored code between"
-    f" `{BEGIN_AFTER_MARKER}` and `{END_AFTER_MARKER}`. Put all"
-    " code inside the markers, and only code: no commentary,"
+    f" `{BEGIN_AFTER_MARKER}` and `{END_AFTER_MARKER}`."
+)
+
+# Shared by both instructions. The marker lines are not valid code, so
+# any code the response emits goes in a language-tagged fenced block
+# INSIDE the markers, never wrapping them.
+_MARKER_CONTENT_INSTRUCTION = (
+    " Put all code inside the markers, and only code: no commentary,"
     " narration, or explanation; put any explanation outside them."
+    " Emit code inside triple-backtick fenced blocks with the language"
+    " specified (for example ```typescript), and place those fenced"
+    " blocks inside the markers, since the marker lines are not valid"
+    " code and must not be inside or around the code fences."
+)
+
+# Conditional form, appended to evals that do not expect the skill to
+# trigger: harmless when no refactor is shown.
+BEFORE_AFTER_PROMPT_INSTRUCTION = (
+    "If your response presents both the original and the refactored"
+    f" code, {_MARKER_LINES_INSTRUCTION}" + _MARKER_CONTENT_INSTRUCTION
+)
+
+# Unconditional form, appended to `should_trigger` evals: a skill/agent
+# that triggers but decides to change nothing would otherwise emit no
+# before/after and fail extraction-based assertions spuriously.
+BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION = (
+    "Always present both the original and the refactored code, even if"
+    " you decide no change is needed (then the refactored code is"
+    f" identical to the original); {_MARKER_LINES_INSTRUCTION}"
+    + _MARKER_CONTENT_INSTRUCTION
 )
 
 # A fence line: up to three spaces of indent, ``` and the rest of the line

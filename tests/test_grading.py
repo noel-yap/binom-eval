@@ -30,6 +30,7 @@ from binom_eval import (
     FAIL_THRESHOLD,
     PASS_THRESHOLD,
     AssertionFailure,
+    BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION,
     BEFORE_AFTER_PROMPT_INSTRUCTION,
     EvalRun,
     TrialFailure,
@@ -1510,7 +1511,7 @@ class TestExpandEvals:
             },
             skill_dir,
         )
-        assert result["prompt"].endswith(BEFORE_AFTER_PROMPT_INSTRUCTION)
+        assert result["prompt"].endswith(BEFORE_AFTER_ALWAYS_PROMPT_INSTRUCTION)
 
     def test_marker_instruction_appended_without_should_trigger(
         self, tmp_path: Path
